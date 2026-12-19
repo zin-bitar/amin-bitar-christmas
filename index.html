@@ -315,6 +315,27 @@ body.insight-1 .eyes { opacity: 1; }
 
 body.shake { animation: shake .3s; }
 
+/* Romance-anime layer (Japanese text uses the system mincho) */
+.jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; }
+.moon-hit { position: absolute; right: 2%; top: -10px; width: clamp(120px, 22vw, 220px); aspect-ratio: 1; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: default; z-index: 2; }
+.moon-hit:focus-visible { outline: 2px solid var(--moon); outline-offset: 4px; }
+.tsuki { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.tsuki .l1, .tsuki .l2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; font-weight: 600; color: #f3f5fa; font-size: clamp(2rem, 7vw, 3.8rem); letter-spacing: .14em; text-shadow: 0 0 34px rgba(214,220,232,.5); }
+.tsuki .l1 { animation: reveal 1.6s ease both; }
+.tsuki .l2 { color: #f2a7b5; font-size: clamp(1.5rem, 5vw, 2.6rem); text-shadow: 0 0 30px rgba(232,101,122,.45); animation: reveal 1.6s ease 1.8s both; }
+.tsuki .sub { max-width: 56ch; line-height: 1.7; animation: reveal 1s ease 3.2s both; }
+.tsuki .late { animation: reveal .4s ease 4s both; width: 100%; }
+.big-jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; font-weight: 700; color: #f2a7b5; font-size: clamp(1.5rem, 5.4vw, 2.8rem); line-height: 1.35; text-shadow: 0 0 22px rgba(232,101,122,.45); animation: diedIn 1.2s ease forwards; }
+.mid-jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; color: var(--bone); font-size: clamp(1.05rem, 3vw, 1.4rem); letter-spacing: .06em; }
+.toastboy { position: fixed; left: -140px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 80; border: 0; background: none; padding: 0; cursor: pointer; display: grid; justify-items: center; gap: 2px; }
+.toastboy[hidden] { display: none; }
+.toastboy svg { width: 62px; height: 62px; animation: bob .22s ease-in-out infinite alternate; }
+.toastboy span { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; font-weight: 700; font-size: .9rem; color: #f6dca6; background: rgba(15,13,20,.88); border: 1px solid var(--stone-2); padding: 2px 9px; border-radius: 12px; white-space: nowrap; }
+@keyframes bob { to { transform: translateY(-5px) rotate(4deg); } }
+.jp-foot { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; color: #8a8293; font-size: .9rem; letter-spacing: .1em; }
+.opt.lockd { opacity: .6; border-style: dashed; }
+.opt.lockd span { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "MS PMincho", serif; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
@@ -394,6 +415,7 @@ body.shake { animation: shake .3s; }
 
   <header class="hero">
     <div class="moon" aria-hidden="true"></div>
+    <button class="moon-hit" type="button" id="moonHit" aria-label="The moon"></button>
     <p class="eyebrow">Christmas 2026 &middot; New Game+</p>
     <h1>Amin<br>Bitar</h1>
     <p class="tag">Psychology student. Tarnished. Good hunter. <em>Fox only, no items, Final Destination.</em></p>
@@ -708,6 +730,7 @@ body.shake { animation: shake .3s; }
       </div>
     </div>
     <p class="soap">"Praise the sun"</p>
+    <p class="jp-foot" lang="ja">やはり俺のソウルライクはまちがっている。</p>
     <small>Made for Amin Bitar, Christmas 2026. GG. No Johns.</small>
   </footer>
 </main>
@@ -736,7 +759,12 @@ body.shake { animation: shake .3s; }
     ['milgram', 'Obedience to Authority', 'Keep pressing. No one is making you.'],
     ['idle', 'Hello, Good Hunter', 'Stand still for a while. Someone wants to greet you.'],
     ['parry', 'Perfect Deflect', 'In the arena, raise your shield at the very last moment.'],
-    ['champion', 'Lord of Cinder', 'Win a Bonfire Brawl against a level 7 or higher CPU.']
+    ['champion', 'Lord of Cinder', 'Win a Bonfire Brawl against a level 7 or higher CPU.'],
+    ['tsuki', '月が綺麗ですね', '漱石なら「I love you」をこう訳す。見上げてごらん。'],
+    ['baka', 'べ、別に…', 'ツンデレの決め台詞を、キーボードで。'],
+    ['chikoku', '曲がり角の出会い', '食パンをくわえた誰かが、遅刻しそうだ。'],
+    ['kiminona', '君の名は。', 'タブを離れて、戻ってきたら名乗って。'],
+    ['kaguya', '本日の勝敗', '月が連れてきた挑戦者で、勝利をつかめ。']
   ];
   const KEY = 'amin-ngplus-v1';
   let state = { found: {}, deaths: 0, platinum: false };
@@ -844,8 +872,10 @@ body.shake { animation: shake .3s; }
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     pushKey(e.key);
     if (e.key.length === 1) {
-      typed = (typed + e.key.toLowerCase()).slice(-6);
-      if (typed === 'praise') { typed = ''; praise(); }
+      typed = (typed + e.key.toLowerCase()).slice(-12);
+      if (typed.endsWith('praise')) { typed = ''; praise(); }
+      else if (typed.endsWith('baka')) { typed = ''; baka(); }
+      else if (typed.endsWith('amin') && nameAsk && Date.now() - nameAsk < 30000) { typed = ''; kimiNoNa(); }
     }
     if (e.key === ' ' && duel.running) { e.preventDefault(); doDeflect(); }
   });
@@ -1087,6 +1117,57 @@ body.shake { animation: shake .3s; }
   console.log('%cFEAR THE OLD BLOOD', 'font: 900 28px Cinzel, Georgia, serif; color: #b3262e; text-shadow: 0 0 8px #000;');
   console.log('%cYou opened the devtools, Amin. Of course you did. Type fearTheOldBlood() to accept the blood.', 'color: #e9a44c; font-size: 13px;');
 
+
+  // ---------- Romance anime ----------
+  let unlockTsun = () => {};
+  $('moonHit').addEventListener('click', () => {
+    const first = !state.found.tsuki;
+    show('<div class="tsuki"><p class="l1" lang="ja">月が綺麗ですね。</p><p class="l2" lang="ja">……死んでもいいわ。</p>' +
+      '<p class="sub">"The moon is beautiful, isn\'t it?" "I could die happy." Natsume Sōseki\'s "I love you," answered in Futabatei Shimei\'s words. In Yharnam the moon means something else entirely.</p>' +
+      (first ? '<div class="late"><div class="challenger"><p lang="ja">ツンデレ、参戦!!</p><p class="sm">A new challenger has entered Bonfire Brawl</p></div></div>' : '') + '</div>', 0, 3600);
+    find('tsuki');
+    if (first) unlockTsun();
+  });
+  function baka() {
+    show('<div class="band"><p class="big-jp" lang="ja">べ、別にあんたのために作ったわけじゃないんだからね！</p><p class="sub">(This whole website. Which I made for you. Merry Christmas, baka.)</p></div>', 4600, 600);
+    find('baka');
+  }
+  // Late for school, toast in mouth, blind corner: the oldest meet-cute in anime
+  const runner = document.createElement('button');
+  runner.type = 'button'; runner.className = 'toastboy'; runner.hidden = true;
+  runner.setAttribute('aria-label', 'Someone running late with toast in their mouth');
+  runner.innerHTML = '<span lang="ja">遅刻遅刻ー！</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30 Q8 14 22 10 Q32 4 42 10 Q56 14 50 30 L50 50 Q50 54 46 54 L18 54 Q14 54 14 50Z" fill="#c98a3e"/><path d="M18 30 Q14 17 24 14 Q32 9 40 14 Q50 17 46 30 L46 48 Q46 50 44 50 L20 50 Q18 50 18 48Z" fill="#f3d9a4"/><circle cx="27" cy="30" r="2.2" fill="#3a2a1e"/><circle cx="38" cy="30" r="2.2" fill="#3a2a1e"/><path d="M28 37 Q32.5 41 37 37" stroke="#3a2a1e" stroke-width="2" fill="none"/><ellipse cx="23" cy="35" rx="3" ry="1.6" fill="#f2a7b5"/><ellipse cx="42" cy="35" rx="3" ry="1.6" fill="#f2a7b5"/><path d="M24 54 L17 63 M40 54 L47 62" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/></svg>';
+  document.body.appendChild(runner);
+  let runT;
+  const runLater = ms => { clearTimeout(runT); runT = setTimeout(run, ms); };
+  function run() {
+    if (state.found.chikoku) return;
+    if (arenaLive || document.hidden || !ov.hidden) return runLater(15000);
+    const dur = reduce ? 9000 : 5600;
+    runner.hidden = false; runner.style.transition = 'none'; runner.style.left = reduce ? '16px' : '-130px'; void runner.offsetWidth;
+    if (!reduce) { runner.style.transition = 'left ' + dur + 'ms linear'; runner.style.left = 'calc(100vw + 40px)'; }
+    setTimeout(() => { runner.hidden = true; runLater(80000 + Math.random() * 60000); }, dur);
+  }
+  runner.addEventListener('click', () => {
+    runner.hidden = true;
+    show('<div class="band"><p class="big-jp" lang="ja" style="font-size:clamp(2.6rem,10vw,5rem)">ドンッ！</p><p class="mid-jp" lang="ja">曲がり角でぶつかった。……これって、運命？</p><p class="sub">Romance anime rule #1: late for school + toast in mouth + blind corner = soulmate.</p></div>', 5200, 700);
+    find('chikoku');
+  });
+  runLater(30000 + Math.random() * 30000);
+  // Kimi no Na wa: leave the tab, come back, say your name
+  const baseTitle = document.title;
+  let nameAsk = 0, hidAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hidAt = Date.now(); document.title = '君の名は。'; return; }
+    document.title = baseTitle;
+    if (hidAt && Date.now() - hidAt > 2500 && !state.found.kiminona) { nameAsk = Date.now(); toast('誰そ彼時', '……君の名前は？', 7000); }
+  });
+  function kimiNoNa() {
+    nameAsk = 0;
+    show('<div class="band"><p class="big-jp" lang="ja" style="color:#f3f5fa;font-size:clamp(2.4rem,9vw,4.6rem)">アミン。</p><p class="mid-jp" lang="ja">大事な人。忘れたくない人。忘れちゃダメな人。</p><p class="sub">Written on your hand, so neither of us forgets.</p></div>', 5600, 700);
+    find('kiminona');
+  }
+
   // ---------- Bonfire Brawl (platform fighter) ----------
   let arenaLive = false;
   (function arena() {
@@ -1099,7 +1180,8 @@ body.shake { animation: shake .3s; }
     const MAIN = { x1: -EDGE, x2: EDGE, y: 0 };
     const STAGES = {
       ward: { name: 'Cathedral Ward', blurb: 'Three floating platforms. Gothic. Moonlit.', plats: [{ x1: -205, x2: -80, y: -104, soft: 1 }, { x1: 80, x2: 205, y: -104, soft: 1 }, { x1: -62, x2: 62, y: -196, soft: 1 }] },
-      fd: { name: 'Final Destination', blurb: 'One flat slab. Nowhere to hide. Tournament legal.', plats: [] }
+      fd: { name: 'Final Destination', blurb: 'One flat slab. Nowhere to hide. Tournament legal.', plats: [] },
+      kata: { name: 'Kataware-doki', jp: 'カタワレ時', blurb: 'Twilight over a crater lake, under a comet that splits in two. Two torii platforms.', plats: [{ x1: -196, x2: -72, y: -100, soft: 1 }, { x1: 72, x2: 196, y: -100, soft: 1 }] }
     };
     let stage = STAGES.ward;
     const plats = () => [MAIN].concat(stage.plats);
@@ -1111,6 +1193,8 @@ body.shake { animation: shake .3s; }
     const GETUP = M(26, [H(8, 11, 30, -20, 24, 7, 30, 60, 30)], { arc: [-10, 60, 46] });
     const GUN = { v: 11, d: 3, a: 30, b: 24, g: 22, life: 46, r: 6, kind: 'shot', col: '#ffd27a', visceral: 1 };
     const LASER = { v: 18, d: 2.5, a: 0, b: 0, g: 0, life: 38, r: 5, kind: 'laser', col: '#ff5a5a', flinchless: 1 };
+    const LETTER = { v: 6.2, d: 7, a: 45, b: 34, g: 58, life: 84, r: 9, kind: 'letter', col: '#f2a7b5', heart: 1 };
+    const SLAP = { d: 11, a: 42, b: 52, g: 92 };
 
     function firefox(f) {
       const t = f.mt;
@@ -1207,7 +1291,35 @@ body.shake { animation: shake .3s; }
         }
       }
     };
-    const KEYS = ['hunter', 'knight', 'spacie'];
+    // Unlocked by the moon on the hero. Bokken, love letters, toast, an umbrella, and a temper.
+    DEFS.tsun = {
+      key: 'tsun', name: 'The Tsundere', short: 'TSUNDERE', blurb: 'It\'s not like they want to fight you or anything. Kabedon smash, love letters, toast dash, umbrella float.',
+      w: 82, walk: 5.6, air: 4.7, jump: 13.6, dj: 12.6, grav: 0.7, fall: 10, ff: 15, jumps: 1, hw: 14, h: 54, reach: 58,
+      heals: 0, heal: 0, healName: '', float: 2.6,
+      look: { coat: '#2c3e66', dark: '#1c2640', skin: '#f1d6be', accent: '#e8657a', hair: '#e0a646', hat: 'twintails', weapon: 'bokken', skirt: 1 },
+      alt: { coat: '#e9e4da', dark: '#30406a', hair: '#3b2a2e', accent: '#4f7fd1' },
+      moves: {
+        jab: M(14, [H(3, 5, 26, -30, 16, 3, 65, 22, 28)], { arc: [-10, 10, 46] }),
+        ftilt: M(24, [H(6, 9, 38, -30, 20, 9, 35, 32, 90)], { arc: [80, -20, 56] }),
+        utilt: M(24, [H(5, 10, 4, -62, 22, 8, 90, 36, 94)], { arc: [170, 20, 52] }),
+        dtilt: M(20, [H(5, 7, 36, -8, 16, 6, 25, 30, 72)], { arc: [-12, -12, 52] }),
+        fsmash: M(48, [H(16, 19, 38, -34, 24, 17, 36, 42, 104, { don: 1 })], { arc: [40, 0, 40], charge: 9, palm: 1 }),
+        usmash: M(42, [H(11, 16, 2, -70, 26, 15, 90, 38, 100)], { arc: [190, -10, 58], charge: 8 }),
+        dsmash: M(38, [H(9, 12, 38, -8, 20, 13, 28, 34, 92, { both: 1 })], { arc: [-15, -15, 56], charge: 7, spin: 1 }),
+        nair: M(28, [H(4, 13, 0, -28, 30, 8, 45, 28, 80)], { arc: [0, 360, 46], land: 7 }),
+        fair: M(32, [H(7, 10, 32, -28, 22, 11, 40, 32, 94)], { arc: [110, -60, 58], land: 11 }),
+        bair: M(26, [H(5, 9, -32, -28, 22, 12, 145, 32, 98)], { arc: [140, 220, 52], land: 9 }),
+        uair: M(28, [H(5, 9, 4, -64, 22, 9, 86, 34, 92)], { arc: [180, 30, 52], land: 8 }),
+        dair: M(36, [H(10, 14, 4, 6, 20, 12, -75, 26, 80)], { arc: [-90, -90, 50], land: 16 }),
+        nspec: M(30, [], { letter: 10, arc: [20, 20, 26], palm: 1 }),
+        sspec: M(30, [H(5, 14, 16, -30, 22, 9, 38, 40, 70)], { dash: { v: 12, at: 4, to: 14 }, noGrav: [1, 14], helplessAir: 1, afterimg: 1, toast: 1, shout: '遅刻遅刻ー！' }),
+        uspec: M(40, [H(4, 12, 0, -50, 26, 8, 85, 44, 72)], { rise: 14.5, launchAt: 3, helpless: 1, arc: [-30, 200, 50], umbrella: 1 }),
+        dspec: M(40, [], { counter: [4, 24], arc: [60, 60, 30] }),
+        getup: GETUP
+      }
+    };
+    const BASE = ['hunter', 'knight', 'spacie'];
+    const KEYS = () => state.found.tsuki ? BASE.concat('tsun') : BASE;
 
     // ----- state -----
     let P = [], projs = [], parts = [], texts = [];
@@ -1245,6 +1357,7 @@ body.shake { animation: shake .3s; }
       if (m.heal && f.heals <= 0) { say(f.x, f.y - f.d.h - 24, 'EMPTY', '#a49c8e', 16); return; }
       go(f, 'move'); f.mv = m; f.mk = key; f.mt = 0; f.hitMt = -1; f.hit.clear(); f.charge = 0; f.charging = !!m.charge; f.jumpBuf = 0;
       if (m.heal) sfx('heal');
+      if (m.shout) say(f.x, f.y - f.d.h - 30, m.shout, '#f2a7b5', 17, 'jp');
     }
     function endMove(f) {
       const m = f.mv; f.mv = null; f.armor = f.reflect = f.charging = false;
@@ -1394,7 +1507,7 @@ body.shake { animation: shake .3s; }
       }
       if (m.inv && f.mt === m.inv[0]) f.inv = m.inv[1] - m.inv[0];
       f.armor = inR(m.armor, f.mt);
-      f.reflect = !!m.reflect && f.mt <= m.reflect;
+      f.reflect = (!!m.reflect && f.mt <= m.reflect) || inR(m.counter, f.mt);
       if (m.dash) {
         if (f.mt >= m.dash.at && f.mt <= m.dash.to) { f.vx = f.face * m.dash.v; if (m.afterimg && f.mt % 2 === 0) ghost(f); }
         else if (f.mt < m.dash.at) f.vx *= 0.5; else f.vx *= 0.8;
@@ -1402,6 +1515,7 @@ body.shake { animation: shake .3s; }
       if (m.rise && f.mt === m.launchAt) { f.vy = -m.rise; f.vx = dx * f.d.air * 0.8; f.ground = false; f.plat = null; f.ff = false; sfx('whoosh'); }
       if (m.gun && f.mt === m.gun) shoot(f, GUN);
       if (m.laser && f.mt === m.laser) shoot(f, LASER);
+      if (m.letter && f.mt === m.letter) shoot(f, LETTER);
       if (m.heal && f.mt === m.heal && f.heals > 0) {
         f.heals--; f.pct = Math.max(0, f.pct - f.d.heal);
         say(f.x, f.y - f.d.h - 26, '-' + f.d.heal + '%  ' + f.d.healName, f.key === 'hunter' ? '#d2434b' : '#ffcf5a', 15);
@@ -1456,7 +1570,8 @@ body.shake { animation: shake .3s; }
         const ng = (f.st === 'move' && inR(f.mv.noGrav, f.mt)) || (f.st === 'adodge' && f.adDir && f.t < 12);
         if (!ng) {
           f.vy += f.st === 'hurt' ? d.grav * 0.1 : d.grav;
-          const cap = f.ff ? d.ff : d.fall;
+          const floating = d.float && !f.ff && (f.st === 'helpless' || (f.st === 'move' && f.mv.umbrella && f.mt > 14));
+          const cap = floating ? d.float : f.ff ? d.ff : d.fall;
           if (f.vy > cap) f.vy = cap;
         }
       }
@@ -1554,6 +1669,7 @@ body.shake { animation: shake .3s; }
     function applyHit(a, o, hb, face, mul, hx, hy) {
       const dmg = hb.d * mul;
       const mx = (hx + o.x) / 2, my = (hy + o.y - o.d.h * 0.5) / 2;
+      if (a && o.st === 'move' && inR(o.mv.counter, o.mt)) return counterHit(o, a, mx, my);
       if (o.st === 'shield') {
         if (o.t <= (o.cpu ? 2 : 5)) return parry(o, a, mx, my);
         o.shield -= dmg * 1.3; o.stun = Math.floor(dmg * 0.7) + 2; o.kx = face * Math.min(6, dmg * 0.35);
@@ -1590,7 +1706,15 @@ body.shake { animation: shake .3s; }
       spark(mx, my, dmg >= 12 ? '#ffcf6a' : '#ebe1cb', 6 + dmg | 0, 3 + dmg * 0.35);
       if (dmg >= 12) ring(mx, my, 'rgba(255,207,106,.8)');
       sfx('hit', dmg);
+      if (hb.don) say(mx, my - 34, 'ドン！', '#e8657a', 34, 'jp');
       if (kb > 110 && !RM) shake = Math.max(shake, Math.min(16, kb / 12));
+    }
+    function counterHit(o, a, x, y) {
+      o.mv = null; o.reflect = false; go(o, o.ground ? 'ground' : 'air'); o.inv = 10;
+      o.face = Math.sign(a.x - o.x) || o.face;
+      ring(x, y, '#f2a7b5'); hearts(x, y, 8);
+      say(o.x, o.y - o.d.h - 34, 'バカ！', '#e8657a', 30, 'jp'); sfx('counter');
+      applyHit(o, a, SLAP, o.face, 1, a.x, a.y - a.d.h * 0.5);
     }
     function parry(o, a, x, y) {
       go(o, 'ground'); o.lag = 6;
@@ -1599,7 +1723,7 @@ body.shake { animation: shake .3s; }
       ring(x, y, '#ffd36b');
       say(x, y - 40, 'DEFLECT', '#ffd36b', 26, 'souls');
       sfx('parry'); if (!RM) shake = Math.max(shake, 6);
-      if (!o.cpu && !demo) find('parry');
+      if (!o.cpu && !demo) { find('parry'); if (Math.random() < 0.5) say(x, y - 72, 'お可愛いこと', '#f2a7b5', 20, 'jp'); }
     }
     function breakShield(o) {
       go(o, 'stagger'); o.stun = 150; o.mash = true; o.shield = SH * 0.4; o.vy = -9; o.ground = false; o.plat = null; o.visc = false;
@@ -1614,6 +1738,7 @@ body.shake { animation: shake .3s; }
     function updProjs() {
       for (const p of projs) {
         p.x += p.vx; p.life--;
+        if (p.kind === 'letter') p.y += Math.sin(p.life * 0.18) * 0.9;
         for (const o of P) {
           if (o === p.owner || !targetable(o) || !circRect(p.x, p.y, p.r, o)) continue;
           if (o.reflect) { p.vx *= -1.2; p.owner = o; p.life = 40; spark(p.x, p.y, '#9fc4ff', 8, 4); sfx('shine'); break; }
@@ -1627,6 +1752,7 @@ body.shake { animation: shake .3s; }
             break;
           }
           applyHit(null, o, p, Math.sign(p.vx), 1, p.x, p.y);
+          if (p.heart) { hearts(p.x, p.y, 7); say(o.x, o.y - o.d.h - 30, 'ドキッ', '#f2a7b5', 22, 'jp'); }
           break;
         }
       }
@@ -1638,6 +1764,9 @@ body.shake { animation: shake .3s; }
       parts.push({ k: 'beam', x: ex, y: ey, a: Math.atan2(-140 - ey, 0 - ex), life: 50, max: 50, col: portCol(f) });
       spark(ex, ey, portCol(f), 34, 10);
       if (!RM) shake = 22; freeze = 7; sfx('ko');
+      const killer = foeOf(f);
+      if (killer && killer.key === 'tsun' && !['dead', 'gone'].includes(killer.st)) say(killer.x, killer.y - killer.d.h - 40, 'バーカ！', '#e8657a', 26, 'jp');
+      if (f.key === 'tsun' && f.stocks > 1) say(ex, Math.max(BL.t + 60, Math.min(BL.b - 60, ey)), '覚えてなさいよ！', '#f2a7b5', 24, 'jp');
       f.stocks--; f.kx = f.ky = f.vx = f.vy = 0; f.mv = null; f.charging = false; f.heals = f.d.heals; f.lag = 0;
       if (f.stocks <= 0) { go(f, 'dead'); endGame(f); } else go(f, 'gone');
     }
@@ -1691,6 +1820,7 @@ body.shake { animation: shake .3s; }
       const projNear = projs.some(p => p.owner !== f && Math.abs(p.x - f.x) < 100 && Math.abs(p.y - (f.y - 30)) < 40 && Math.sign(p.vx) === Math.sign(f.x - p.x));
       if (f.st === 'ground' && (threat || projNear) && R() < L * 0.024) {
         if (f.key === 'spacie' && projNear && R() < 0.5) { I.d = true; I.spc = true; return I; }
+        if (f.key === 'tsun' && adx < 110 && R() < 0.4) { I.d = true; I.spc = true; return I; }
         I.shield = true; A.shieldT = 8 + (R() * 16 | 0); return I;
       }
       if (f.st === 'air' && threat && L >= 6 && !f.airDodged && R() < 0.03) { I.shield = true; return I; }
@@ -1783,6 +1913,7 @@ body.shake { animation: shake .3s; }
     function ring(x, y, col) { parts.push({ k: 'ring', x, y, vx: 0, vy: 0, life: 18, max: 18, col, s: 6 }); }
     function fire(x, y, n) { for (let i = 0; i < n; i++) parts.push({ k: 'fire', x: x + (Math.random() - 0.5) * 22, y: y + (Math.random() - 0.5) * 26, vx: (Math.random() - 0.5) * 1.5, vy: -1 - Math.random() * 1.5, life: 18, max: 18, s: 4 + Math.random() * 5 }); }
     function ghost(f) { parts.push({ k: 'ghost', x: f.x, y: f.y, vx: 0, vy: 0, life: 12, max: 12, f: { d: f.d, look: f.look, face: f.face }, s: 0 }); }
+    function hearts(x, y, n) { for (let i = 0; i < n; i++) parts.push({ k: 'heart', x: x + (Math.random() - 0.5) * 24, y: y + (Math.random() - 0.5) * 16, vx: (Math.random() - 0.5) * 2.4, vy: -1 - Math.random() * 1.6, life: 40, max: 40, s: 4 + Math.random() * 3, col: Math.random() < 0.5 ? '#e8657a' : '#f2a7b5' }); }
     function say(x, y, t, col, size, font) { texts.push({ x, y, t, col, size: size || 18, font, life: 60, max: 60 }); }
     function updParts() {
       for (const p of parts) { p.x += p.vx; p.y += p.vy; if (p.k === 'spark') { p.vy += 0.15; p.vx *= 0.96; } if (p.k === 'dust' || p.k === 'smoke') { p.vx *= 0.92; p.vy *= 0.92; } p.life--; }
@@ -1833,6 +1964,8 @@ body.shake { animation: shake .3s; }
           case 'laser': tone(t, 0.09, 1500, 500, 0.06, 'square'); break;
           case 'zap': tone(t, 0.05, 900, 700, 0.05, 'square'); break;
           case 'shine': tone(t, 0.12, 2300, 1600, 0.06, 'square'); break;
+          case 'letter': tone(t, 0.12, 880, 1320, 0.05, 'triangle'); tone(t + 0.08, 0.14, 1320, 1760, 0.04, 'triangle'); break;
+          case 'counter': noise(t, 0.08, 3000, 0.4, 'highpass'); tone(t, 0.18, 700, 300, 0.14, 'square'); break;
           case 'heal': tone(t, 0.5, 480, 960, 0.08); break;
           case 'grab': tone(t, 0.05, 200, 140, 0.08); break;
           case 'count': tone(t, 0.16, 660, 660, 0.08, 'square'); break;
@@ -1845,9 +1978,10 @@ body.shake { animation: shake .3s; }
     // ----- flow -----
     function newMatch(isDemo) {
       demo = isDemo;
-      const r = () => KEYS[Math.random() * 3 | 0];
+      const pool = KEYS(), r = () => pool[Math.random() * pool.length | 0];
       const a = isDemo ? r() : sel.me, b = isDemo ? r() : sel.foe;
-      stage = STAGES[isDemo ? (Math.random() < 0.5 ? 'ward' : 'fd') : sel.stage];
+      const sk = Object.keys(STAGES);
+      stage = STAGES[isDemo ? sk[Math.random() * sk.length | 0] : sel.stage];
       P = [makeF(a, 0, isDemo, 7), makeF(b, 1, true, isDemo ? 6 : sel.lvl)];
       if (a === b) P[1].look = Object.assign({}, DEFS[b].look, DEFS[b].alt);
       projs = []; parts = []; texts = []; frame = 0; freeze = 0; shake = 0; result = null; paused = false;
@@ -1866,7 +2000,11 @@ body.shake { animation: shake .3s; }
       const lines = won
         ? ['Ludwig would be proud.', 'A true "no Johns" performance.', 'Your Insight has increased.', 'Patches saw that. He is impressed, and also lying about it.', 'Pavlov rings a bell. You start winning.']
         : ['Try finger, but hole.', 'Skill issue? No. Conditioning issue. See: Skinner.', 'Learned helplessness is optional. Press Rematch.', 'Hesitation is defeat.', 'The CPU has been reading your habits. So has your professor.'];
-      result = { won, winner, line: lines[Math.random() * lines.length | 0], stocks: winner.stocks, secs: Math.round((frame - 150) / 60) };
+      let line = lines[Math.random() * lines.length | 0];
+      if (!won && winner.key === 'tsun') line = 'べ、別にあんたに勝ちたかったわけじゃないんだからね！';
+      if (won && loser.key === 'tsun') line = '……ちょっとだけ、かっこよかった……かも。';
+      result = { won, winner, line, stocks: winner.stocks, secs: Math.round((frame - 150) / 60), verdict: '本日の勝敗　' + (won ? 'アミンの勝利' : 'アミンの敗北') };
+      if (won && P[0].key === 'tsun') find('kaguya');
       if (won) state.arena.w++; else state.arena.l++;
       if (won && winner === P[0] && P[1].level >= 7) find('champion');
       if (!won) { state.deaths += 1; updateHud(); find('died'); }
@@ -1916,7 +2054,49 @@ body.shake { animation: shake .3s; }
       const mk = (n, hMin, hMax) => Array.from({ length: n }, (_, i) => ({ x: i / n * 1400 - 220 + rnd() * 40, w: 26 + rnd() * 50, h: hMin + rnd() * (hMax - hMin), tip: 30 + rnd() * 70 }));
       return [mk(18, 90, 230), mk(13, 60, 170)];
     })();
+    const stars = Array.from({ length: 70 }, (_, i) => ({ x: (i * 137.5) % 1, y: ((i * 71.3) % 1) * 0.5, s: 0.6 + (i % 3) * 0.5, p: i * 0.7 }));
+    const petals = Array.from({ length: 28 }, (_, i) => ({ x: (i * 0.618) % 1, y: (i * 0.371) % 1, v: 0.5 + (i % 5) * 0.18, r: i * 1.3 }));
+    function drawDusk() {
+      const g = ctx.createLinearGradient(0, 0, 0, VH);
+      g.addColorStop(0, '#141a3d'); g.addColorStop(0.4, '#4a3676'); g.addColorStop(0.66, '#c8607c'); g.addColorStop(0.84, '#f2a05e'); g.addColorStop(1, '#f7c47c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+      for (const st of stars) {
+        const a = 0.35 + 0.35 * Math.sin(frame * 0.05 + st.p);
+        ctx.fillStyle = 'rgba(255,255,255,' + a * (1 - st.y * 1.6) + ')';
+        ctx.fillRect(st.x * VW - cam.x * 0.01, st.y * VH, st.s, st.s);
+      }
+      // the comet, splitting in two
+      const cx = VW * 0.68 - cam.x * 0.02, cy = VH * 0.2 - cam.y * 0.01;
+      const tail = (dx, dy, w, col) => {
+        const gr = ctx.createLinearGradient(cx, cy, cx + dx, cy + dy);
+        gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(cx - w * 0.3, cy - w); ctx.lineTo(cx + dx, cy + dy); ctx.lineTo(cx + w * 0.3, cy + w); ctx.fill();
+      };
+      tail(-420, -150, 7, 'rgba(255,240,250,.9)');
+      tail(-360, -205, 4, 'rgba(190,220,255,.7)');
+      const halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, 34); halo.addColorStop(0, 'rgba(255,255,255,.95)'); halo.addColorStop(1, 'rgba(255,220,240,0)');
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, 34, 0, 7); ctx.fill();
+      const fx = cx + 26 + (frame % 900) * 0.03, fy = cy + 14 + (frame % 900) * 0.012;
+      ctx.fillStyle = 'rgba(190,220,255,.9)'; ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 7); ctx.fill();
+      // crater lake and the town around it
+      const hz = VH * 0.74 - cam.y * 0.05, px = cam.x * 0.06;
+      ctx.fillStyle = '#2a2040';
+      ctx.beginPath(); ctx.moveTo(0, hz); ctx.quadraticCurveTo(VW * 0.2 - px, hz - 90, VW * 0.42 - px, hz - 20); ctx.quadraticCurveTo(VW * 0.6 - px, hz - 70, VW * 0.82 - px, hz - 30); ctx.quadraticCurveTo(VW * 0.95, hz - 60, VW, hz - 20); ctx.lineTo(VW, VH); ctx.lineTo(0, VH); ctx.fill();
+      ctx.fillStyle = 'rgba(247,196,124,.35)'; ctx.beginPath(); ctx.ellipse(VW * 0.5 - px, hz + 40, VW * 0.34, 26, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,214,150,.18)'; ctx.fillRect(VW * 0.5 - px - VW * 0.26, hz + 38, VW * 0.52, 2);
+      for (let i = 0; i < 26; i++) { const lx = (VW * 0.18 + i * 26 - px) % VW, ly = hz + 18 + ((i * 7) % 11); ctx.fillStyle = i % 4 ? 'rgba(255,205,130,.8)' : 'rgba(255,240,200,.9)'; ctx.fillRect(lx, ly, 2, 2); }
+      // a small torii on the far shore
+      const tx = VW * 0.83 - px * 1.4, ty = hz - 34;
+      ctx.fillStyle = '#1b1426'; ctx.fillRect(tx - 14, ty, 3, 26); ctx.fillRect(tx + 11, ty, 3, 26); ctx.fillRect(tx - 19, ty - 3, 38, 4); ctx.fillRect(tx - 15, ty + 5, 30, 2);
+      // sakura
+      for (const pe of petals) {
+        const x = ((pe.x * (VW + 60) + frame * pe.v * 0.9) % (VW + 60)) - 30, y = ((pe.y * (VH + 40) + frame * pe.v * 0.6) % (VH + 40)) - 20;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(pe.r + frame * 0.02 * pe.v); ctx.fillStyle = 'rgba(255,190,210,.75)';
+        ctx.beginPath(); ctx.ellipse(0, 0, 4, 2.2, 0, 0, 7); ctx.fill(); ctx.restore();
+      }
+    }
     function drawBG() {
+      if (stage === STAGES.kata) return drawDusk();
       const blood = document.body.classList.contains('insight-2');
       const g = ctx.createLinearGradient(0, 0, 0, VH);
       g.addColorStop(0, '#0b0912'); g.addColorStop(0.6, blood ? '#2a0f16' : '#1d1626'); g.addColorStop(1, blood ? '#3a1218' : '#2a1d2c');
@@ -1940,8 +2120,9 @@ body.shake { animation: shake .3s; }
       });
     }
     function drawStage() {
+      const dusk = stage === STAGES.kata;
       const g = ctx.createLinearGradient(0, 0, 0, 150);
-      g.addColorStop(0, '#3a3546'); g.addColorStop(1, '#14111b');
+      g.addColorStop(0, dusk ? '#4a3a52' : '#3a3546'); g.addColorStop(1, dusk ? '#1a1324' : '#14111b');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(-EDGE, 0); ctx.lineTo(EDGE, 0); ctx.lineTo(EDGE - 18, 40); ctx.lineTo(EDGE * 0.55, DEPTH);
       if (stage === STAGES.fd) { ctx.lineTo(0, 150); ctx.lineTo(-EDGE * 0.55, DEPTH); }
@@ -1950,7 +2131,7 @@ body.shake { animation: shake .3s; }
       ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1;
       for (let x = -EDGE + 40; x < EDGE; x += 40) { ctx.beginPath(); ctx.moveTo(x, 2); ctx.lineTo(x, 18); ctx.stroke(); }
       ctx.beginPath(); ctx.moveTo(-EDGE + 6, 18); ctx.lineTo(EDGE - 6, 18); ctx.stroke();
-      ctx.fillStyle = '#ebe1cb'; ctx.fillRect(-EDGE, -2, EDGE * 2, 3);
+      ctx.fillStyle = dusk ? '#f6dccb' : '#ebe1cb'; ctx.fillRect(-EDGE, -2, EDGE * 2, 3);
       if (stage === STAGES.fd) {
         ctx.strokeStyle = 'rgba(160,120,255,.45)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(-EDGE + 20, 32); ctx.lineTo(EDGE - 20, 32); ctx.moveTo(-EDGE * 0.5, 70); ctx.lineTo(EDGE * 0.5, 70); ctx.stroke();
@@ -1962,6 +2143,16 @@ body.shake { animation: shake .3s; }
         ctx.fillStyle = gl; ctx.fillRect(cx - 26, -46, 52, 52);
         ctx.fillStyle = '#ffcf6a'; ctx.beginPath(); ctx.ellipse(cx, -19 + fl * 0.3, 3, 5 + fl, 0, 0, 7); ctx.fill();
       }
+      if (dusk) {
+        for (const p of stage.plats) {
+          const w = p.x2 - p.x1;
+          const ph = -p.y - 8; ctx.fillStyle = 'rgba(178,44,52,.8)'; ctx.fillRect(p.x1 + 14, p.y + 8, 6, ph); ctx.fillRect(p.x2 - 20, p.y + 8, 6, ph);
+          ctx.fillStyle = '#b22c34'; ctx.fillRect(p.x1, p.y, w, 9); ctx.fillRect(p.x1 + 10, p.y + 18, w - 20, 5);
+          ctx.fillStyle = '#1b1426'; ctx.beginPath(); ctx.moveTo(p.x1 - 10, p.y - 6); ctx.lineTo(p.x2 + 10, p.y - 6); ctx.lineTo(p.x2 + 4, p.y + 1); ctx.lineTo(p.x1 - 4, p.y + 1); ctx.fill();
+          ctx.fillStyle = '#f6dccb'; ctx.fillRect(p.x1, p.y - 1, w, 2);
+        }
+        return;
+      }
       for (const p of stage.plats) {
         ctx.strokeStyle = 'rgba(164,156,142,.25)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(p.x1 + 8, p.y); ctx.lineTo(p.x1 + 8, p.y - 420); ctx.moveTo(p.x2 - 8, p.y); ctx.lineTo(p.x2 - 8, p.y - 420); ctx.stroke();
@@ -1972,7 +2163,7 @@ body.shake { animation: shake .3s; }
 
     function weaponAngle(f) {
       const m = f.mv, L = f.look;
-      const idle = L.weapon === 'greatsword' ? -100 : L.weapon === 'limb' ? -70 : -60;
+      const idle = L.weapon === 'greatsword' ? -100 : L.weapon === 'limb' ? -70 : L.weapon === 'bokken' ? -75 : -60;
       if (f.st !== 'move' || !m || !m.arc) {
         if (f.st === 'shield' || f.st === 'hurt') return 60;
         if (f.st === 'air' || f.st === 'helpless') return -20;
@@ -2016,6 +2207,15 @@ body.shake { animation: shake .3s; }
         ctx.beginPath(); ctx.moveTo(-hw * 0.6, -h * 0.35); ctx.quadraticCurveTo(-hw * 2, -h * 0.4 + tw, -hw * 2.1, -h * 0.75 + tw); ctx.stroke();
         ctx.strokeStyle = '#ebe1cb'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-hw * 2.05, -h * 0.68 + tw); ctx.lineTo(-hw * 2.1, -h * 0.77 + tw); ctx.stroke();
       }
+      if (L.hat === 'twintails') {
+        const sw = Math.sin(frame * 0.15) * 3 + Math.min(10, Math.abs(f.vx) * 1.4) + (air ? 4 : 0);
+        const hx0 = hw * 0.12, hy0 = -h * 0.9, hr0 = hw * 0.62;
+        ctx.strokeStyle = flash ? '#fff' : L.hair; ctx.lineCap = 'round';
+        ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(hx0 - hr0 * 0.7, hy0 - hr0 * 0.6); ctx.quadraticCurveTo(-hw * 1.6 - sw, hy0 - hr0 * 0.2, -hw * 1.3 - sw, -h * 0.34); ctx.stroke();
+        ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(hx0 + hr0 * 0.1, hy0 - hr0 * 0.9); ctx.quadraticCurveTo(-hw * 0.9 - sw * 0.7, hy0 - hr0 * 0.4, -hw * 0.7 - sw * 0.8, -h * 0.4); ctx.stroke();
+        ctx.fillStyle = flash ? '#fff' : L.accent;
+        ctx.beginPath(); ctx.arc(hx0 - hr0 * 0.8, hy0 - hr0 * 0.6, 3.2, 0, 7); ctx.arc(hx0 + hr0 * 0.05, hy0 - hr0 * 1.0, 2.8, 0, 7); ctx.fill();
+      }
       if (L.shield) {
         ctx.fillStyle = flash ? '#fff' : '#5a4a36'; ctx.beginPath(); ctx.moveTo(-hw * 1.15, -h * 0.74); ctx.lineTo(-hw * 0.35, -h * 0.74); ctx.lineTo(-hw * 0.4, -h * 0.4); ctx.lineTo(-hw * 0.75, -h * 0.28); ctx.lineTo(-hw * 1.1, -h * 0.4); ctx.fill();
         ctx.strokeStyle = L.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-hw * 0.75, -h * 0.7); ctx.lineTo(-hw * 0.75, -h * 0.34); ctx.moveTo(-hw * 1.0, -h * 0.58); ctx.lineTo(-hw * 0.5, -h * 0.58); ctx.stroke();
@@ -2034,6 +2234,12 @@ body.shake { animation: shake .3s; }
       ctx.fillStyle = coat;
       ctx.beginPath(); ctx.moveTo(-hw * 0.75, -h * 0.8); ctx.lineTo(hw * 0.75, -h * 0.8); ctx.lineTo(hw * 0.95, -h * 0.3); ctx.lineTo(-hw * 1.05, -h * 0.26); ctx.closePath(); ctx.fill();
       ctx.fillStyle = flash ? '#fff' : L.accent; ctx.fillRect(-hw * 0.7, -h * 0.82, hw * 1.4, 4);
+      if (L.skirt) {
+        ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-hw * 1.0, -h * 0.32); ctx.lineTo(hw * 0.95, -h * 0.34); ctx.lineTo(hw * 1.25, -h * 0.14); ctx.lineTo(-hw * 1.3, -h * 0.12); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.beginPath();
+        for (let k = -2; k <= 2; k++) { ctx.moveTo(k * hw * 0.4, -h * 0.33); ctx.lineTo(k * hw * 0.5, -h * 0.13); } ctx.stroke();
+        ctx.fillStyle = flash ? '#fff' : L.accent; ctx.beginPath(); ctx.moveTo(hw * 0.3, -h * 0.72); ctx.lineTo(hw * 0.75, -h * 0.79); ctx.lineTo(hw * 0.75, -h * 0.64); ctx.closePath(); ctx.moveTo(hw * 0.3, -h * 0.72); ctx.lineTo(-hw * 0.1, -h * 0.8); ctx.lineTo(-hw * 0.1, -h * 0.64); ctx.closePath(); ctx.fill();
+      }
       // head
       const hx = hw * 0.12, hy = -h * 0.9, hr = hw * 0.62;
       ctx.fillStyle = flash ? '#fff' : L.skin; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 7); ctx.fill();
@@ -2053,6 +2259,23 @@ body.shake { animation: shake .3s; }
         ctx.fillStyle = '#13111a'; ctx.beginPath(); ctx.arc(hx + hr * 0.35, hy - hr * 0.15, 2, 0, 7); ctx.arc(hx + hr * 1.3, hy + hr * 0.25, 1.8, 0, 7); ctx.fill();
         ctx.fillStyle = flash ? '#fff' : L.accent; ctx.fillRect(-hw * 0.9, -h * 0.8, hw * 1.8, 5);
       }
+      if (L.hat === 'twintails') {
+        ctx.fillStyle = flash ? '#fff' : L.hair;
+        ctx.beginPath(); ctx.arc(hx, hy, hr * 1.06, Math.PI * 0.95, Math.PI * 2.05); ctx.lineTo(hx + hr * 1.0, hy - hr * 0.05); ctx.lineTo(hx + hr * 0.55, hy - hr * 0.35); ctx.lineTo(hx + hr * 0.3, hy - hr * 0.05); ctx.lineTo(hx - hr * 0.05, hy - hr * 0.4); ctx.lineTo(hx - hr * 1.0, hy + hr * 0.5); ctx.fill();
+        ctx.fillStyle = '#13111a'; ctx.beginPath(); ctx.ellipse(hx + hr * 0.55, hy + hr * 0.12, 1.8, 2.6, 0, 0, 7); ctx.fill();
+        const flust = f.st === 'hurt' || f.st === 'stagger' || f.reflect || (f.st === 'move' && f.mk === 'fsmash');
+        if (flust || frame % 240 < 50) { ctx.fillStyle = 'rgba(232,101,122,.7)'; ctx.beginPath(); ctx.ellipse(hx + hr * 0.45, hy + hr * 0.5, 3.5, 1.8, 0, 0, 7); ctx.fill(); }
+        if (f.st === 'move' && f.mv && f.mv.toast) {
+          ctx.fillStyle = '#c98a3e'; ctx.fillRect(hx + hr * 0.7, hy + hr * 0.05, 13, 12);
+          ctx.fillStyle = '#f3d9a4'; ctx.fillRect(hx + hr * 0.7 + 2, hy + hr * 0.05 + 2, 9, 8);
+        }
+      }
+      const brolly = d.float && (f.st === 'helpless' && !f.ff || (f.st === 'move' && f.mv && f.mv.umbrella && f.mt > 6));
+      if (brolly && !ghostOnly) {
+        ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hw * 0.4, -h * 0.6); ctx.lineTo(hw * 0.4, -h * 1.55); ctx.stroke();
+        ctx.fillStyle = L.accent; ctx.beginPath(); ctx.moveTo(hw * 0.4 - 30, -h * 1.45); ctx.quadraticCurveTo(hw * 0.4, -h * 1.95, hw * 0.4 + 30, -h * 1.45); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hw * 0.4, -h * 1.45); ctx.lineTo(hw * 0.4, -h * 1.72); ctx.moveTo(hw * 0.4 - 15, -h * 1.45); ctx.lineTo(hw * 0.4 - 5, -h * 1.68); ctx.moveTo(hw * 0.4 + 15, -h * 1.45); ctx.lineTo(hw * 0.4 + 5, -h * 1.68); ctx.stroke();
+      }
       // weapon / limb
       const A = weaponAngle(f) * Math.PI / 180;
       const len = f.st === 'move' && f.mv && f.mv.arc ? f.mv.arc[2] : (L.weapon === 'greatsword' ? 60 : L.weapon === 'limb' ? 18 : 42);
@@ -2071,6 +2294,15 @@ body.shake { animation: shake .3s; }
       if (m && m.gunArm && f.st === 'move') {
         ctx.strokeStyle = coat; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(18, 0); ctx.stroke();
         ctx.fillStyle = '#3a3546'; ctx.fillRect(16, -4, 14, 6); ctx.fillRect(16, 0, 4, 7);
+      } else if (m && m.palm && f.st === 'move') {
+        ctx.strokeStyle = coat; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.8, 0); ctx.stroke();
+        ctx.fillStyle = flash ? '#fff' : L.skin; ctx.beginPath(); ctx.ellipse(len * 0.86, 0, 5, 6.5, 0, 0, 7); ctx.fill();
+        if (m.letter && f.mt < m.letter) { ctx.fillStyle = '#fff'; ctx.fillRect(len * 0.8, -6, 12, 9); ctx.fillStyle = '#e8657a'; ctx.beginPath(); ctx.arc(len * 0.8 + 6, -1.5, 2, 0, 7); ctx.fill(); }
+      } else if (L.weapon === 'bokken') {
+        ctx.strokeStyle = '#2a1e18'; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(len * 0.26, 0); ctx.stroke();
+        ctx.fillStyle = '#3a2a22'; ctx.fillRect(len * 0.24, -5, 3, 10);
+        ctx.fillStyle = flash ? '#fff' : '#c79a62'; ctx.beginPath(); ctx.moveTo(len * 0.28, -3.2); ctx.lineTo(len * 0.95, -3.2); ctx.quadraticCurveTo(len * 1.02, 0, len * 0.95, 3.2); ctx.lineTo(len * 0.28, 3.2); ctx.fill();
+        ctx.strokeStyle = 'rgba(90,60,30,.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(len * 0.32, 0); ctx.lineTo(len * 0.9, 0); ctx.stroke();
       } else if (L.weapon === 'cleaver') {
         ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.35, 0); ctx.stroke();
         ctx.fillStyle = flash ? '#fff' : '#b8b4ac'; ctx.fillRect(len * 0.32, -5, len * 0.68, 10);
@@ -2092,7 +2324,11 @@ body.shake { animation: shake .3s; }
         ctx.fillStyle = f.port === 0 ? 'rgba(233,164,76,.28)' : 'rgba(210,67,75,.28)'; ctx.strokeStyle = portCol(f); ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(f.x, f.y - h * 0.5, r, 0, 7); ctx.fill(); ctx.stroke();
       }
-      if (f.reflect) {
+      if (f.reflect && f.key === 'tsun') {
+        const r = 30 + Math.sin(frame * 0.5) * 2;
+        ctx.fillStyle = 'rgba(242,167,181,.22)'; ctx.strokeStyle = '#f2a7b5'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(f.x, f.y - h * 0.5, r, 0, 7); ctx.fill(); ctx.stroke();
+      } else if (f.reflect) {
         ctx.strokeStyle = '#9fc4ff'; ctx.fillStyle = 'rgba(159,196,255,.25)'; ctx.lineWidth = 2.5; ctx.beginPath();
         for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + frame * 0.2; ctx.lineTo(f.x + Math.cos(t) * 30, f.y - h * 0.5 + Math.sin(t) * 30); }
         ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -2121,6 +2357,10 @@ body.shake { animation: shake .3s; }
         else if (p.k === 'smoke') { ctx.fillStyle = 'rgba(235,225,203,' + (a * 0.18) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1.4 - a * 0.4), 0, 7); ctx.fill(); }
         else if (p.k === 'ring') { ctx.strokeStyle = p.col; ctx.globalAlpha = a; ctx.lineWidth = 3 * a + 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.s + (1 - a) * 46, 0, 7); ctx.stroke(); }
         else if (p.k === 'fire') { ctx.fillStyle = 'rgba(255,' + (120 + a * 100 | 0) + ',60,' + a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * a + 1, 0, 7); ctx.fill(); }
+        else if (p.k === 'heart') {
+          ctx.globalAlpha = a; ctx.fillStyle = p.col; const z = p.s;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y + z * 0.9); ctx.bezierCurveTo(p.x - z * 1.6, p.y - z * 0.2, p.x - z * 0.6, p.y - z * 1.3, p.x, p.y - z * 0.4); ctx.bezierCurveTo(p.x + z * 0.6, p.y - z * 1.3, p.x + z * 1.6, p.y - z * 0.2, p.x, p.y + z * 0.9); ctx.fill();
+        }
         else if (p.k === 'heal') { ctx.fillStyle = p.col; ctx.globalAlpha = a; ctx.fillRect(p.x - 1, p.y - 4, 2, 8); ctx.fillRect(p.x - 4, p.y - 1, 8, 2); }
         else if (p.k === 'ghost') { ctx.globalAlpha = 1; drawFighter({ d: p.f.d, look: p.f.look, face: p.f.face, x: p.x, y: p.y, st: 'air', ground: false, t: 0, mv: null }, true); }
         else if (p.k === 'beam') {
@@ -2135,7 +2375,7 @@ body.shake { animation: shake .3s; }
       for (const t of texts) {
         const a = Math.min(1, t.life / 20);
         ctx.globalAlpha = a; ctx.textAlign = 'center';
-        ctx.font = t.font === 'souls' ? '700 ' + t.size + 'px Cinzel, Georgia, serif' : '400 ' + t.size + 'px "Russo One", Impact, sans-serif';
+        ctx.font = t.font === 'souls' ? '700 ' + t.size + 'px Cinzel, Georgia, serif' : t.font === 'jp' ? '700 ' + t.size + 'px "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif' : '400 ' + t.size + 'px "Russo One", Impact, sans-serif';
         ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(13,11,20,.85)'; ctx.strokeText(t.t, t.x, t.y); ctx.fillStyle = t.col; ctx.fillText(t.t, t.x, t.y);
         ctx.globalAlpha = 1;
       }
@@ -2179,7 +2419,7 @@ body.shake { animation: shake .3s; }
     }
     function banner(txt, size, col, font, y, alpha) {
       ctx.globalAlpha = alpha == null ? 1 : alpha;
-      ctx.textAlign = 'center'; ctx.font = font === 'souls' ? '700 ' + size + 'px Cinzel, Georgia, serif' : font === 'mono' ? '700 ' + size + 'px "JetBrains Mono", monospace' : '400 ' + size + 'px "Russo One", Impact, sans-serif';
+      ctx.textAlign = 'center'; ctx.font = font === 'souls' ? '700 ' + size + 'px Cinzel, Georgia, serif' : font === 'jp' ? '700 ' + size + 'px "Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif JP", serif' : font === 'mono' ? '700 ' + size + 'px "JetBrains Mono", monospace' : '400 ' + size + 'px "Russo One", Impact, sans-serif';
       ctx.lineWidth = size / 8; ctx.strokeStyle = '#0b0912'; ctx.strokeText(txt, VW / 2, y); ctx.fillStyle = col; ctx.fillText(txt, VW / 2, y);
       ctx.globalAlpha = 1;
     }
@@ -2189,6 +2429,7 @@ body.shake { animation: shake .3s; }
         const s = n ? 130 - k * 30 : 140;
         banner(n ? String(n) : 'GO!', s, n ? '#ebe1cb' : '#e9a44c', 'smash', VH / 2 + s / 3, n ? 1 - k * 0.4 : 1);
         if (frame < 50) banner(stage.name.toUpperCase(), 18, '#a49c8e', 'souls', VH / 2 - 90);
+        if (frame < 50 && stage.jp) banner(stage.jp, 16, '#f2a7b5', 'jp', VH / 2 - 66);
       }
       if (mode === 'fight' && !demo && frame < 190) banner('GO!', 140, '#e9a44c', 'smash', VH / 2 + 46, 1 - (frame - 150) / 40);
       if (mode === 'game') banner('GAME!', 130, '#d2434b', 'smash', VH / 2 + 40);
@@ -2199,12 +2440,16 @@ body.shake { animation: shake .3s; }
           banner((result.winner.port ? 'CPU 2' : 'CPU 1') + ' WINS', 44, '#ebe1cb', 'souls', VH / 2 - 4, a);
           banner('Pick your fighters and press Fight', 16, '#a49c8e', 'mono', VH / 2 + 40, a);
         } else if (result.won) {
-          const t = { hunter: 'PREY SLAUGHTERED', knight: 'VICTORY ACHIEVED', spacie: 'ENEMY FELLED' }[P[1].key];
-          banner(t, 58, '#e9b44c', 'souls', VH / 2 + 6, a);
-          banner(result.line + '   ' + result.stocks + ' stock' + (result.stocks > 1 ? 's' : '') + ' left · ' + result.secs + 's', 16, '#ebe1cb', 'mono', VH / 2 + 50, a);
+          const t = { hunter: 'PREY SLAUGHTERED', knight: 'VICTORY ACHIEVED', spacie: 'ENEMY FELLED', tsun: 'CONFESSION ACCEPTED' }[P[1].key];
+          const jl = /[\u3040-\u9fff]/.test(result.line);
+          banner(result.verdict, 18, '#f2a7b5', 'jp', VH / 2 - 56, a);
+          banner(t, P[1].key === 'tsun' ? 48 : 58, '#e9b44c', 'souls', VH / 2 + 6, a);
+          banner(result.line + (jl ? '' : '   ' + result.stocks + ' stock' + (result.stocks > 1 ? 's' : '') + ' left · ' + result.secs + 's'), jl ? 20 : 16, jl ? '#f2a7b5' : '#ebe1cb', jl ? 'jp' : 'mono', VH / 2 + 52, a);
         } else {
+          const jl = /[\u3040-\u9fff]/.test(result.line);
+          banner(result.verdict, 18, '#f2a7b5', 'jp', VH / 2 - 56, a);
           banner('YOU DIED', 72, '#b3262e', 'souls', VH / 2 + 14, a);
-          banner(result.line, 16, '#ebe1cb', 'mono', VH / 2 + 56, a);
+          banner(result.line, jl ? 20 : 16, jl ? '#f2a7b5' : '#ebe1cb', jl ? 'jp' : 'mono', VH / 2 + 58, a);
         }
       }
       if (demo && mode !== 'result') {
@@ -2222,6 +2467,13 @@ body.shake { animation: shake .3s; }
       ctx.setTransform(s * cam.z, 0, 0, s * cam.z, (VW / 2 + sx - cam.x * cam.z) * s, (VH / 2 + sy - cam.y * cam.z) * s);
       drawStage();
       for (const p of projs) {
+        if (p.kind === 'letter') {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.sin(p.life * 0.18) * 0.25);
+          ctx.fillStyle = '#fffaf2'; ctx.fillRect(-9, -6, 18, 12);
+          ctx.strokeStyle = '#d9c7b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-9, -6); ctx.lineTo(0, 1); ctx.lineTo(9, -6); ctx.stroke();
+          ctx.fillStyle = '#e8657a'; ctx.beginPath(); ctx.moveTo(0, 4); ctx.bezierCurveTo(-5, 0, -3, -3, 0, -1); ctx.bezierCurveTo(3, -3, 5, 0, 0, 4); ctx.fill();
+          ctx.restore(); continue;
+        }
         ctx.strokeStyle = p.col; ctx.lineWidth = p.kind === 'laser' ? 4 : 3; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * (p.kind === 'laser' ? 2.2 : 1.2), p.y); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.fill();
@@ -2261,9 +2513,19 @@ body.shake { animation: shake .3s; }
         wrap.appendChild(b);
       });
     }
-    const roster = KEYS.map(k => [k, DEFS[k].name, DEFS[k].blurb]);
-    opts('pickMe', roster, sel.me, k => sel.me = k);
-    opts('pickFoe', roster, sel.foe, k => sel.foe = k);
+    function buildPickers() {
+      const roster = KEYS().map(k => [k, DEFS[k].name, DEFS[k].blurb]);
+      opts('pickMe', roster, sel.me, k => sel.me = k);
+      opts('pickFoe', roster, sel.foe, k => sel.foe = k);
+      if (!state.found.tsuki) ['pickMe', 'pickFoe'].forEach(id => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'opt lockd'; b.innerHTML = '<b>???</b><span lang="ja">月が綺麗な夜に。</span>';
+        b.addEventListener('click', () => toast('???', 'まだ早い。', 2400));
+        $(id).appendChild(b);
+      });
+    }
+    buildPickers();
+    unlockTsun = () => { buildPickers(); if (mode === 'result' || demo) newMatch(true); };
     opts('pickStage', Object.keys(STAGES).map(k => [k, STAGES[k].name, STAGES[k].blurb]), sel.stage, k => sel.stage = k);
     $('cpuLvl').addEventListener('input', e => { sel.lvl = +e.target.value; $('lvlOut').textContent = sel.lvl; });
     $('fightBtn').addEventListener('click', () => {
