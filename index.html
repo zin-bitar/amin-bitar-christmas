@@ -538,7 +538,7 @@ body.shake { animation: shake .3s; }
         <dt><kbd>J</kbd> / <kbd>Z</kbd></dt><dd>Attack. Hold a direction for tilts and aerials.</dd>
         <dt><kbd>K</kbd> / <kbd>X</kbd></dt><dd>Special. Up + special is your recovery.</dd>
         <dt><kbd>I</kbd> / <kbd>V</kbd></dt><dd>Smash attack. Hold it to charge.</dd>
-        <dt><kbd>L</kbd> / <kbd>C</kbd></dt><dd>Shield. Direction to roll, down to spot-dodge, in the air to air-dodge.</dd>
+        <dt><kbd>Shift</kbd> <kbd>L</kbd> <kbd>C</kbd></dt><dd>Shield. Press it while moving to roll that way. Hold down and press it to spot-dodge. In the air it's an air-dodge in the direction you're holding.</dd>
         <dt><kbd>U</kbd> / <kbd>F</kbd></dt><dd>Grab (or attack while shielding). Then a direction throws, attack pummels.</dd>
         <dt><kbd>P</kbd> / <kbd>Esc</kbd></dt><dd>Pause</dd>
       </dl>
@@ -1638,14 +1638,14 @@ body.shake { animation: shake .3s; }
           if (f.shield <= 0) { breakShield(f); break; }
           if (act(f, 'atk') || act(f, 'grab')) { startGrab(f); break; }
           if (act(f, 'jump') || pr(f, 'u')) { squat(f, !I.jump); break; }
-          if (dx && (pr(f, 'l') || pr(f, 'r'))) { go(f, 'roll'); f.rollDir = dx; f.face = dx; break; }
+          if (dx && (pr(f, 'l') || pr(f, 'r'))) { go(f, 'roll'); f.rollDir = dx; f.face = dx; f.rollKeep = false; break; }
           if (pr(f, 'd')) { go(f, 'spot'); break; }
           if (!I.shield && f.t > 4) { go(f, 'land'); f.landN = 7; }
           break;
         case 'roll':
           f.vx = f.t < 4 ? f.rollDir * 2 : f.t < 20 ? f.rollDir * 7.5 : f.vx * 0.7;
           if (f.t === 3) f.inv = 15;
-          if (f.t >= 28) { go(f, 'ground'); f.face = -f.rollDir; }
+          if (f.t >= 28) { go(f, 'ground'); f.face = f.rollKeep ? f.rollDir : -f.rollDir; f.rollKeep = false; }
           break;
         case 'spot':
           f.vx *= 0.7;
@@ -1700,7 +1700,12 @@ body.shake { animation: shake .3s; }
       }
       if (act(f, 'jump')) return squat(f, false);
       if (f.jumpBuf > 0 && --f.jumpBuf === 0 && I.u) return squat(f, true);
-      if (act(f, 'shield')) { go(f, 'shield'); f.stun = 0; return; }
+      if (act(f, 'shield')) {
+        // shield while you're already moving = roll that way and keep facing it
+        if (dx) { go(f, 'roll'); f.rollDir = dx; f.face = dx; f.rollKeep = true; return; }
+        if (I.d) { go(f, 'spot'); return; }
+        go(f, 'shield'); f.stun = 0; return;
+      }
       if (act(f, 'grab')) return startGrab(f);
       if (act(f, 'smash')) return startMove(f, I.u ? 'usmash' : I.d ? 'dsmash' : (turn(f, dx), 'fsmash'));
       if (act(f, 'atk')) return startMove(f, I.u ? 'utilt' : I.d ? 'dtilt' : dx ? (turn(f, dx), 'ftilt') : 'jab');
@@ -1853,7 +1858,7 @@ body.shake { animation: shake .3s; }
       if (act(f, 'jump') || pr(f, 'u')) { go(f, 'air'); f.vy = -f.d.jump * 1.05; f.vx = toward * 2.2; f.ledgeCD = 20; sfx('jump'); return; }
       if (dx === toward && pr(f, dx > 0 ? 'r' : 'l')) { climb(f); return; }
       if (act(f, 'atk') || act(f, 'smash') || act(f, 'spc')) { climb(f); startMove(f, 'getup'); return; }
-      if (act(f, 'shield')) { climb(f); go(f, 'roll'); f.rollDir = -s; f.face = -s; return; }
+      if (act(f, 'shield')) { climb(f); go(f, 'roll'); f.rollDir = -s; f.face = -s; f.rollKeep = false; return; }
       if ((dx === -toward && pr(f, dx > 0 ? 'r' : 'l')) || pr(f, 'd') || f.t > 330) { go(f, 'air'); f.ledgeCD = 30; f.vy = 1; }
     }
     function climb(f) {
@@ -2261,14 +2266,14 @@ body.shake { animation: shake .3s; }
 
     // ----- input -----
     const keys = new Set(), T = {};
-    const GK = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'ShiftLeft', 'KeyU', 'KeyF', 'KeyQ']);
+    const GK = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'ShiftLeft', 'ShiftRight', 'KeyU', 'KeyF', 'KeyQ']);
     function human() {
       const k = c => keys.has(c);
       return {
         l: k('KeyA') || k('ArrowLeft') || !!T.l, r: k('KeyD') || k('ArrowRight') || !!T.r,
         u: k('KeyW') || k('ArrowUp') || !!T.u, d: k('KeyS') || k('ArrowDown') || !!T.d,
         atk: k('KeyJ') || k('KeyZ') || !!T.atk, spc: k('KeyK') || k('KeyX') || !!T.spc, smash: k('KeyI') || k('KeyV') || !!T.smash,
-        shield: k('KeyL') || k('KeyC') || k('ShiftLeft') || !!T.shield, jump: k('Space') || !!T.jump,
+        shield: k('KeyL') || k('KeyC') || k('ShiftLeft') || k('ShiftRight') || !!T.shield, jump: k('Space') || !!T.jump,
         grab: k('KeyU') || k('KeyF') || k('KeyQ') || !!T.grab
       };
     }
