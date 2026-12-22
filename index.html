@@ -194,7 +194,7 @@ td { color: var(--ash); }
 .kanji { font-family: var(--display); font-size: 2.4rem; color: var(--blood); line-height: 1; opacity: 0; transition: opacity .1s; }
 .kanji.on { opacity: 1; }
 .track { position: relative; height: 36px; background: #0d0c12; border: 1px solid var(--stone-2); overflow: hidden; }
-.zone { position: absolute; top: 0; bottom: 0; left: 44%; width: 12%; background: rgba(233,164,76,.22); border-inline: 1px solid var(--ember); }
+.zone { position: absolute; top: 0; bottom: 0; left: 40%; width: 20%; background: rgba(233,164,76,.22); border-inline: 1px solid var(--ember); }
 .cursor { position: absolute; top: -2px; bottom: -2px; width: 4px; background: var(--bone); left: 0; box-shadow: 0 0 10px #fff; }
 .posture { height: 8px; background: #0d0c12; border: 1px solid var(--stone-2); position: relative; overflow: hidden; }
 .posture i { position: absolute; inset: 0 auto 0 50%; width: 0; background: linear-gradient(90deg, var(--ember), #fff2c4); transform: translateX(-50%); transition: width .25s; }
@@ -262,6 +262,30 @@ td { color: var(--ash); }
 .trophy.got { border-color: var(--ember); background: linear-gradient(180deg, rgba(233,164,76,.12), #17151e); }
 .trophy.got .t { color: var(--ember); }
 .trophy.got .h { color: var(--ash); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cheat-count { font-family: var(--mono); font-size: .85rem; color: var(--ash); margin: -12px 0 0; }
+.cheat-count b { color: var(--ember); }
+.cheats { display: grid; gap: 22px; }
+.cheat-group { display: grid; gap: 8px; }
+.cheat-group > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.cheat-group h3 { font-family: var(--display); font-size: 1.15rem; color: var(--bone); margin: 0; }
+.cheat-group header a { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ember); }
+.cheat-group header p { flex-basis: 100%; margin: 0; color: var(--ash); font-size: .9rem; }
+.cheat { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--stone-2); background: #17151e; }
+.cheat .ck { grid-row: span 2; width: 22px; height: 22px; border: 1px solid var(--stone-2); display: grid; place-items: center; font-size: .8rem; color: var(--night); margin-top: 2px; }
+.cheat.got { border-color: rgba(233,164,76,.55); }
+.cheat.got .ck { background: var(--ember); border-color: var(--ember); }
+.cheat .nm { font-family: var(--display); color: var(--bone); }
+.cheat .nm small { font-family: var(--body); color: var(--ash); font-size: .85rem; margin-left: 6px; }
+.cheat.got .nm { color: var(--ember); }
+.cheat .how { color: var(--ash); font-size: .95rem; line-height: 1.5; }
+.cheat .how b { color: var(--bone); font-weight: 600; }
+.cheats kbd, .cheat-extra kbd { font-family: var(--mono); font-size: .78rem; border: 1px solid var(--stone-2); border-bottom-width: 2px; padding: 0 5px; color: var(--bone); background: var(--night-2); white-space: nowrap; }
+.cheat-extra { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px 36px; }
+@media (max-width: 760px) { .cheat-extra { grid-template-columns: 1fr; } }
+.cheat-extra h3 { font-family: var(--display); font-size: 1.15rem; margin: 0 0 10px; }
+.cheat-extra ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--ash); font-size: .95rem; }
+.cheat-extra b { color: var(--bone); font-weight: 600; }
 
 /* Footer */
 footer { display: grid; gap: 22px; justify-items: center; text-align: center; position: relative; padding-top: 40px; border-top: 1px solid var(--stone); }
@@ -438,6 +462,7 @@ body.shake { animation: shake .3s; }
     <a href="#bosses" data-tab="bosses">Bosses</a>
     <a href="#bonfire" data-tab="bonfire">Bonfire</a>
     <a href="#trophies" data-tab="trophies">Trophies</a>
+    <a href="#cheats" data-tab="cheats">Cheat Codes</a>
   </nav>
 </div>
 
@@ -759,9 +784,48 @@ body.shake { animation: shake .3s; }
     <div class="head">
       <p class="eyebrow">Trophies</p>
       <h2 id="tro-h">Trophy list</h2>
-      <p>Each one you earn raises your Insight. Raise it high enough and the page starts showing you things. Progress is saved in this browser.</p>
+      <p>Each one you earn raises your Insight. Raise it high enough and the page starts showing you things. Progress is saved in this browser. Stuck? <a href="#cheats">Cheat codes</a> spell out every one.</p>
     </div>
     <div class="trophies" id="trophies"></div>
+  </section>
+</div>
+
+<div class="tab" id="tab-cheats" data-panel="cheats" hidden>
+  <section aria-labelledby="cheat-h" style="display:grid;gap:28px">
+    <div class="head">
+      <p class="eyebrow">Official strategy guide &middot; Spoilers</p>
+      <h2 id="cheat-h">Cheat codes</h2>
+      <p>Exactly how to get every trophy on this site, grouped by where you do it. A check mark means you already have it. Progress is saved in this browser.</p>
+    </div>
+    <p class="cheat-count" id="cheatCount"></p>
+    <div class="cheats" id="cheats"></div>
+    <div class="cheat-extra">
+      <div>
+        <h3>What Insight does</h3>
+        <ul>
+          <li>Every trophy is +1 Insight.</li>
+          <li><b>Insight 4:</b> eyes start watching you from the page margins.</li>
+          <li><b>Insight 8:</b> the moon on Home turns blood red, a hidden line appears under the Home menu and as a P.S. at the end of the letter, and the sky in Bonfire Brawl turns red (except on Kataware-doki).</li>
+          <li><b>All 21:</b> a platinum "All trophies earned" screen.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Bonus secrets (no trophy)</h3>
+        <ul>
+          <li><b>Roster tab:</b> about 1 in 17 times, you trip while picking a fighter. Brawl physics.</li>
+          <li><b>Orphan of Kos:</b> keep pressing Try Again. Research notes show up at 15 and 40 attempts. Resting at the bonfire resets the counter.</li>
+          <li><b>Patches</b> has 4 different lines. Keep clicking him; the last one is a real hint.</li>
+          <li><b>Brawl:</b> pick Space Animal vs Space Animal on Final Destination for a tournament-rules message.</li>
+          <li><b>Hunter:</b> shoot the pistol (special) into an attack while it's winding up. They're STAGGERED. Walk up and attack for a VISCERAL ATTACK.</li>
+          <li><b>Shinobi:</b> hit with the firecracker (down special), then attack up close for a DEATHBLOW.</li>
+          <li><b>Amin:</b> ring Pavlov's bell (special) on the same opponent 3 times within 7 seconds: CONDITIONED, SALIVATING, then EXTINCTION. Ink blots (side special) make them see things. The Skinner box (down special) is a trap.</li>
+          <li><b>Amin's recovery:</b> up special climbs one tier of Maslow's pyramid. Press special 3 more times to reach Esteem. A 5th press: SELF-ACTUALIZATION: LOCKED.</li>
+          <li><b>The Tsundere:</b> forward smash is a kabedon (ドン！), down special counters with a slap (バカ！), side special is the late-for-school toast dash, special throws a love letter. Listen for what she says when she KOs you, and when she loses a stock.</li>
+          <li><b>Kataware-doki</b> is the twilight stage from <i lang="ja">君の名は。</i>, comet included.</li>
+          <li><b>Results screen:</b> every fighter has its own victory title. Beat Amin for NIGHTMARE SLAIN. Win or lose against the Tsundere for special lines.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -797,7 +861,7 @@ body.shake { animation: shake .3s; }
 
 
   // ---------- Tabs ----------
-  const TABS = ['home', 'brawl', 'roster', 'bosses', 'bonfire', 'trophies'];
+  const TABS = ['home', 'brawl', 'roster', 'bosses', 'bonfire', 'trophies', 'cheats'];
   let onTab = () => {};
   function showTab(name, scroll) {
     if (!TABS.includes(name)) name = 'home';
@@ -874,6 +938,65 @@ body.shake { animation: shake .3s; }
     });
   }
 
+  // Cheat sheet: exactly how to earn every trophy, grouped by where you do it
+  const EN = { tsuki: 'The moon is beautiful, isn\'t it?', baka: 'It\'s not like...', chikoku: 'Meeting at the corner', kiminona: 'Your Name.', kaguya: 'Today\'s result' };
+  const CHEATS = [
+    ['home', 'Home tab', '', [
+      ['tsuki', 'Click the moon in the top-right corner of the Home title screen. The first time, it also unlocks a hidden 7th fighter in Bonfire Brawl: The Tsundere.']]],
+    ['', 'Anywhere, on the keyboard', 'Works on any tab, but not during a Brawl match, and not while a dropdown or text box is selected.', [
+      ['konami', 'Press <kbd>↑</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>B</kbd> <kbd>A</kbd>. Or press the same buttons on the controller at the very bottom of the page.'],
+      ['praise', 'Type <kbd>praise</kbd>. Or, on the Bonfire tab, write a soapstone with Template <b>Praise the ____</b> and Word <b>sun</b>, then press Write message.'],
+      ['baka', 'Type <kbd>baka</kbd>.']]],
+    ['roster', 'Roster tab', '', [
+      ['fox', 'Click the locked <b>?</b> slot, the last one in the fighter grid.'],
+      ['wavedash', 'Press the <b>Wavedash</b> button under the frame data table. A real wavedash in Brawl also counts: jump, then immediately hold down plus left or right and press <kbd>Shift</kbd>, so you air-dodge diagonally into the floor and slide.']]],
+    ['bosses', 'Bosses tab', '', [
+      ['milgram', 'On the Orphan of Kos card, press <b>Try Again</b> 5 times.'],
+      ['deflect', 'Press <b>Begin duel</b>, then press <b>Deflect</b> (or <kbd>Space</kbd>) each time the white marker is inside the gold zone. Three in a row breaks his posture. He speeds up after each one. Press outside the zone and you die, which also earns YOU DIED.']]],
+    ['bonfire', 'Bonfire tab', '', [
+      ['bonfire', 'Click the <b>Bonfire</b>.'],
+      ['mimic', 'Click the <b>Chest</b>. It bites for 60 HP. Click it a second time and it kills you.'],
+      ['wall', 'Click the wall that says "Illusory wall ahead" 3 times. It dissolves and there\'s a Sibling\'s Summon Sign behind it.'],
+      ['message', 'Under "Messages nearby", press <b>Good</b> or <b>Poor</b> on any message.']]],
+    ['', 'Bottom of every page', '', [
+      ['patches', 'Click the little bald head peeking over the line just above "Controller port 1".']]],
+    ['brawl', 'Bonfire Brawl', '', [
+      ['died', 'Lose a Brawl match. Missing a deflect in the Sekiro duel, or opening the chest twice, also counts.'],
+      ['champion', 'Set the CPU level slider to 7 or higher, then win a match.'],
+      ['parry', 'Stand still (holding a direction makes you roll) and press shield (<kbd>Shift</kbd>, <kbd>L</kbd> or <kbd>C</kbd>) just before an attack hits you, within 5 frames (about 1/12 of a second). DEFLECT pops up. Easiest against the Ashen Knight\'s slow greatsword swings.'],
+      ['kaguya', 'Unlock The Tsundere first (click the moon on Home). Then pick The Tsundere as your fighter and win. Any CPU level counts, so level 1 is fine.']]],
+    ['', 'Patience and sneaky stuff', '', [
+      ['idle', 'Don\'t touch anything for 40 seconds: no mouse movement, scrolling, tapping or keys. A doll whispers to you.'],
+      ['chikoku', 'Just wait. 30 to 60 seconds after the page loads, someone runs across the screen with toast in their mouth yelling <span lang="ja">遅刻遅刻ー！</span> Click them before they run off. If you miss them, they come back every 1.5 to 2.5 minutes (but not during a Brawl match).'],
+      ['kiminona', 'Switch to another browser tab for at least 3 seconds. This tab\'s title changes to <span lang="ja">君の名は。</span> Come back, and within 30 seconds type <kbd>amin</kbd>.'],
+      ['console', 'Open the browser console (Chrome on a Mac: <kbd>⌘</kbd> <kbd>⌥</kbd> <kbd>J</kbd>), type <kbd>fearTheOldBlood()</kbd> and press Enter. Computer only.']]]
+  ];
+  function renderCheats() {
+    const wrap = $('cheats'), n = Object.keys(state.found).length;
+    $('cheatCount').innerHTML = '<b>' + n + '</b> of ' + EGGS.length + ' earned';
+    wrap.innerHTML = '';
+    CHEATS.forEach(([tab, title, note, items]) => {
+      const g = document.createElement('div');
+      g.className = 'cheat-group';
+      g.innerHTML = '<header><h3></h3>' + (tab ? '<a href="#' + tab + '">Go there</a>' : '') + (note ? '<p></p>' : '') + '</header>';
+      g.querySelector('h3').textContent = title;
+      if (note) g.querySelector('p').textContent = note;
+      items.forEach(([id, how]) => {
+        const egg = EGGS.find(e => e[0] === id), got = !!state.found[id];
+        const r = document.createElement('div');
+        r.className = 'cheat' + (got ? ' got' : '');
+        r.innerHTML = '<span class="ck" aria-hidden="true">' + (got ? '&#10003;' : '') + '</span><span class="nm"></span><span class="how">' + how + '</span>';
+        const nm = r.querySelector('.nm');
+        nm.textContent = egg[1];
+        if (/[\u3040-\u30ff\u4e00-\u9faf]/.test(egg[1])) nm.setAttribute('lang', 'ja');
+        if (EN[id]) { const sm = document.createElement('small'); sm.lang = 'en'; sm.textContent = '(' + EN[id] + ')'; nm.appendChild(sm); }
+        const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = got ? ' (earned)' : ' (not earned yet)'; nm.appendChild(sr);
+        g.appendChild(r);
+      });
+      wrap.appendChild(g);
+    });
+  }
+
   function updateHud() {
     const n = Object.keys(state.found).length;
     $('found').textContent = n;
@@ -891,7 +1014,7 @@ body.shake { animation: shake .3s; }
     toast('Trophy earned  ' + n + '/' + EGGS.length, egg[1] + '   ·   Insight +1');
     if (n === 4) setTimeout(() => toast('Insight 4', 'Something in the margins is watching you now.'), 900);
     if (n === 8) setTimeout(() => toast('Insight 8', 'The moon has turned. Reread the letter.'), 900);
-    updateHud(); renderTrophies();
+    updateHud(); renderTrophies(); renderCheats();
     if (n === EGGS.length && !state.platinum) {
       state.platinum = true; save();
       setTimeout(platinum, 1600);
@@ -1052,13 +1175,13 @@ body.shake { animation: shake .3s; }
     if (!duel.running) return;
     const dt = duel.last ? (ts - duel.last) / 1000 : 0; duel.last = ts;
     duel.t += dt * duel.speed;
-    pos = (Math.sin(duel.t * Math.PI) + 1) / 2;
+    const ph = duel.t % 2; pos = ph < 1 ? ph : 2 - ph;
     cursor.style.left = 'calc(' + (pos * 100) + '% - 2px)';
-    $('kanji').classList.toggle('on', pos > .42 && pos < .58);
+    $('kanji').classList.toggle('on', pos > .34 && pos < .66);
     duel.raf = requestAnimationFrame(loop);
   }
   function startDuel() {
-    duel.running = true; duel.t = Math.random() * 2; duel.speed = 1.6; duel.posture = 0; duel.last = 0;
+    duel.running = true; duel.t = Math.random() * 2; duel.speed = 0.95; duel.posture = 0; duel.last = 0; duel.lastPress = 0;
     $('posture').style.width = '0%';
     $('deflect').disabled = false; $('duelStart').disabled = true;
     $('duelMsg').textContent = 'He draws his sword. Hesitation is defeat.';
@@ -1071,8 +1194,11 @@ body.shake { animation: shake .3s; }
   }
   function doDeflect() {
     if (!duel.running) return;
-    if (pos >= .44 && pos <= .56) {
-      duel.posture += 1; duel.speed += .5;
+    const now = performance.now();
+    if (now - duel.lastPress < 120) return; // one press, one deflect
+    duel.lastPress = now;
+    if (pos >= .4 && pos <= .6) {
+      duel.posture += 1; duel.speed += .25;
       $('posture').style.width = (duel.posture / 3 * 100) + '%';
       track.classList.remove('spark'); void track.offsetWidth; track.classList.add('spark');
       if (duel.posture >= 3) {
@@ -3123,7 +3249,7 @@ body.shake { animation: shake .3s; }
     requestAnimationFrame(loop);
   })();
 
-  updateHud(); renderTrophies();
+  updateHud(); renderTrophies(); renderCheats();
 })();
 </script>
 </body>
